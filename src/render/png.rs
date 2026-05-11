@@ -32,7 +32,15 @@ pub fn render_to_png(document: &HtmlDocument, config: &Config) -> Result<Vec<u8>
     let buffer = render_to_buffer::<VelloCpuImageRenderer, _>(
         |scene| {
             // Render the document
-            paint_scene(scene, document.as_ref(), scale, render_width, render_height, 0, 0);
+            paint_scene(
+                scene,
+                document.as_ref(),
+                scale,
+                render_width,
+                render_height,
+                0,
+                0,
+            );
         },
         render_width,
         render_height,

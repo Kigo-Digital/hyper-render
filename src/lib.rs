@@ -54,6 +54,7 @@
 
 mod config;
 mod error;
+mod net;
 mod render;
 
 pub use config::{ColorScheme, Config, OutputFormat};
@@ -62,6 +63,7 @@ pub use error::{Error, Result};
 use blitz_dom::DocumentConfig;
 use blitz_html::HtmlDocument;
 use blitz_traits::shell::Viewport;
+use std::sync::Arc;
 
 /// Render HTML content to the specified output format.
 ///
@@ -166,6 +168,7 @@ fn create_document(html: &str, config: &Config) -> Result<HtmlDocument> {
 
     let doc_config = DocumentConfig {
         viewport: Some(viewport),
+        net_provider: Some(Arc::new(net::DataUrlNetProvider)),
         ..Default::default()
     };
 

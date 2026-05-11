@@ -17,24 +17,25 @@ pdf = ["dep:krilla", "dep:stylo", "dep:parley", "dep:linebender_resource_handle"
 
 [dependencies]
 # Core HTML/CSS parsing and layout (always required)
-blitz-dom = "0.2"
-blitz-html = "0.2"
-blitz-traits = "0.2"
-blitz-paint = "0.2"
+blitz-dom = "=0.3.0-alpha.2"
+blitz-html = "=0.3.0-alpha.2"
+blitz-traits = "=0.3.0-alpha.2"
+blitz-paint = "=0.3.0-alpha.2"
 
 # PNG rendering (optional, enabled by default)
-anyrender = { version = "0.6", optional = true }
-anyrender_vello_cpu = { version = "0.7", optional = true }
+anyrender = { version = "0.8", optional = true }
+anyrender_vello_cpu = { version = "0.10", optional = true }
 png = { version = "0.17", optional = true }
 
 # PDF rendering (optional, enabled by default)
-krilla = { version = "0.6", optional = true }
-stylo = { version = "0.8", optional = true }  # For accessing computed styles in PDF rendering
-parley = { version = "0.6", optional = true }  # For text layout types
+krilla = { version = "0.7", optional = true }
+stylo = { version = "0.16", optional = true }  # For accessing computed styles in PDF rendering
+parley = { version = "0.9", optional = true }  # For text layout types
 linebender_resource_handle = { version = "0.1", optional = true }  # For font data types
 
 # Common dependencies
 thiserror = "2"
+data-url = "0.3"
 
 [dev-dependencies]
 tokio = { version = "1", features = ["full"] }

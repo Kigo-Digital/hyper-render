@@ -169,6 +169,7 @@ fn create_document(html: &str, config: &Config) -> Result<HtmlDocument> {
     let doc_config = DocumentConfig {
         viewport: Some(viewport),
         net_provider: Some(Arc::new(net::DataUrlNetProvider)),
+        stylo_thread_count: config.style_thread_count,
         ..Default::default()
     };
 

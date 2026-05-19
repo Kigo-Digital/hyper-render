@@ -103,7 +103,7 @@ type FontCache = HashMap<u64, Font>;
 /// - Text rendering with embedded fonts
 /// - Nested layout positioning
 #[cfg(feature = "pdf")]
-pub fn render_to_pdf(document: &HtmlDocument, config: &Config) -> Result<Vec<u8>> {
+pub fn render_to_pdf(document: &mut HtmlDocument, config: &Config) -> Result<Vec<u8>> {
     let width = config.width as f32;
     let height = if config.auto_height {
         get_content_height(document).unwrap_or(config.height as f32)
@@ -1292,6 +1292,6 @@ fn get_content_height(document: &HtmlDocument) -> Option<f32> {
 }
 
 #[cfg(not(feature = "pdf"))]
-pub fn render_to_pdf(_document: &blitz_html::HtmlDocument, _config: &Config) -> Result<Vec<u8>> {
+pub fn render_to_pdf(_document: &mut blitz_html::HtmlDocument, _config: &Config) -> Result<Vec<u8>> {
     Err(Error::FormatNotEnabled("pdf"))
 }

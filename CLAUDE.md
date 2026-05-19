@@ -65,6 +65,6 @@ Tests validate actual output (PNG headers, PDF structure) rather than just smoke
 ## Current Limitations
 
 - No JavaScript support (by design)
-- System fonts only (`@font-face` not yet supported)
+- `@font-face` with `data:` URIs supported; external `url(...)` fetches are not (no real network I/O).
 - External images not yet implemented
 - HTML parser emits stderr warnings for non-standard CSS (e.g., `mso-font-alt`) but rendering works

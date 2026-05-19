@@ -16,14 +16,14 @@ Add to your `Cargo.toml`:
 
 ```toml
 [dependencies]
-hyper-render = "0.1"
+hyper-render = "0.3"
 ```
 
 Or with specific features:
 
 ```toml
 [dependencies]
-hyper-render = { version = "0.1", default-features = false, features = ["png"] }
+hyper-render = { version = "0.3", default-features = false, features = ["png"] }
 ```
 
 ## Quick Start
@@ -235,7 +235,7 @@ cargo run --example from_file -- input.html output.png 2>/dev/null
 ## Limitations
 
 - **JavaScript** — Not supported (by design)
-- **Web fonts** — System fonts only; `@font-face` not yet supported
+- **Web fonts** — `@font-face` with `data:` URIs supported; external `url(...)` fetches are not (no real network I/O).
 - **Images** — External image loading not yet implemented
 - **Some CSS** — Advanced features like `position: sticky`, complex transforms may not work
 

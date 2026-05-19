@@ -14,7 +14,7 @@ use blitz_paint::paint_scene;
 
 /// Render a Blitz document to PNG bytes.
 #[cfg(feature = "png")]
-pub fn render_to_png(document: &HtmlDocument, config: &Config) -> Result<Vec<u8>> {
+pub fn render_to_png(document: &mut HtmlDocument, config: &Config) -> Result<Vec<u8>> {
     let scale = config.scale as f64;
     let width = config.width;
     let height = if config.auto_height {
@@ -32,7 +32,15 @@ pub fn render_to_png(document: &HtmlDocument, config: &Config) -> Result<Vec<u8>
     let buffer = render_to_buffer::<VelloCpuImageRenderer, _>(
         |scene| {
             // Render the document
-            paint_scene(scene, document.as_ref(), scale, render_width, render_height);
+            paint_scene(
+                scene,
+                document.as_mut(),
+                scale,
+                render_width,
+                render_height,
+                0,
+                0,
+            );
         },
         render_width,
         render_height,
@@ -74,6 +82,6 @@ fn get_content_height(document: &HtmlDocument) -> Option<u32> {
 }
 
 #[cfg(not(feature = "png"))]
-pub fn render_to_png(_document: &blitz_html::HtmlDocument, _config: &Config) -> Result<Vec<u8>> {
+pub fn render_to_png(_document: &mut blitz_html::HtmlDocument, _config: &Config) -> Result<Vec<u8>> {
     Err(Error::FormatNotEnabled("png"))
 }

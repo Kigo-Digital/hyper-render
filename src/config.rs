@@ -2,6 +2,34 @@
 
 use crate::error::{Error, Result};
 
+/// Strategy for Stylo's style traversal during rendering.
+///
+/// Mirrors [`blitz_dom::StyleThreading`] so hyper-render's public API
+/// doesn't leak blitz types. See [`Config::style_threading`] for guidance
+/// on which variant to pick.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum StyleThreading {
+    /// Use Stylo's parallel traversal via its global rayon thread pool.
+    /// Fastest for rendering a single document; concurrent invocation
+    /// from multiple OS threads can panic on a worker's thread-local
+    /// sharing cache.
+    #[default]
+    Parallel,
+    /// Run style traversal sequentially on the calling thread, bypassing
+    /// Stylo's global pool. Safe to invoke concurrently from multiple
+    /// OS threads.
+    Sequential,
+}
+
+impl From<StyleThreading> for blitz_dom::StyleThreading {
+    fn from(threading: StyleThreading) -> Self {
+        match threading {
+            StyleThreading::Parallel => blitz_dom::StyleThreading::Parallel,
+            StyleThreading::Sequential => blitz_dom::StyleThreading::Sequential,
+        }
+    }
+}
+
 /// Output format for rendered content.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum OutputFormat {
@@ -82,6 +110,21 @@ pub struct Config {
 
     /// Background color as RGBA (default: white).
     pub background: [u8; 4],
+
+    /// Strategy for Stylo's style traversal during rendering.
+    ///
+    /// - [`StyleThreading::Parallel`] (default): use Stylo's global rayon
+    ///   thread pool for style traversal. Fastest for rendering a single
+    ///   large document.
+    /// - [`StyleThreading::Sequential`]: run style traversal sequentially
+    ///   on the calling thread, bypassing the global pool. Required when
+    ///   `render` is invoked concurrently from multiple OS threads (e.g.
+    ///   a server rendering documents per request via
+    ///   `tokio::task::spawn_blocking`) — two `Parallel` resolves that
+    ///   share a rayon worker can panic on the worker's thread-local
+    ///   sharing cache (`already mutably borrowed`).
+    ///
+    pub style_threading: StyleThreading,
 }
 
 impl Default for Config {
@@ -94,6 +137,7 @@ impl Default for Config {
             color_scheme: ColorScheme::Light,
             auto_height: false,
             background: [255, 255, 255, 255], // White
+            style_threading: StyleThreading::default(), // Parallel
         }
     }
 }
@@ -246,6 +290,26 @@ impl Config {
     /// Shorthand for `.background([0, 0, 0, 0])`.
     pub fn transparent(self) -> Self {
         self.background([0, 0, 0, 0])
+    }
+
+    /// Set the Stylo style-traversal strategy.
+    ///
+    /// Pass [`StyleThreading::Sequential`] when invoking `render` from
+    /// multiple OS threads concurrently — see the field docs on
+    /// [`Config::style_threading`] for the full rationale.
+    ///
+    /// # Example
+    ///
+    /// ```rust
+    /// use hyper_render::{Config, StyleThreading};
+    ///
+    /// // Server context: one render per `spawn_blocking` thread.
+    /// let config = Config::new().style_threading(StyleThreading::Sequential);
+    /// assert_eq!(config.style_threading, StyleThreading::Sequential);
+    /// ```
+    pub fn style_threading(mut self, threading: StyleThreading) -> Self {
+        self.style_threading = threading;
+        self
     }
 
     /// Minimum supported width/height in pixels.

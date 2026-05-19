@@ -54,14 +54,16 @@
 
 mod config;
 mod error;
+mod net;
 mod render;
 
-pub use config::{ColorScheme, Config, OutputFormat};
+pub use config::{ColorScheme, Config, OutputFormat, StyleThreading};
 pub use error::{Error, Result};
 
 use blitz_dom::DocumentConfig;
 use blitz_html::HtmlDocument;
 use blitz_traits::shell::Viewport;
+use std::sync::Arc;
 
 /// Render HTML content to the specified output format.
 ///
@@ -112,8 +114,8 @@ pub fn render(html: &str, config: Config) -> Result<Vec<u8>> {
 
     // Render to the specified format
     match config.format {
-        OutputFormat::Png => render::png::render_to_png(&document, &config),
-        OutputFormat::Pdf => render::pdf::render_to_pdf(&document, &config),
+        OutputFormat::Png => render::png::render_to_png(&mut document, &config),
+        OutputFormat::Pdf => render::pdf::render_to_pdf(&mut document, &config),
     }
 }
 
@@ -166,6 +168,8 @@ fn create_document(html: &str, config: &Config) -> Result<HtmlDocument> {
 
     let doc_config = DocumentConfig {
         viewport: Some(viewport),
+        net_provider: Some(Arc::new(net::DataUrlNetProvider)),
+        style_threading: config.style_threading.into(),
         ..Default::default()
     };
 
